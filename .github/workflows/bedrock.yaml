@@ -33,49 +33,28 @@ jobs:
             tmux
 
       # ─────────────────────────────────────────────
-      # Playit
+      # LocalXpose
       # ─────────────────────────────────────────────
 
-      - name: Install Playit
+      - name: Install LocalXpose
         run: |
-          sudo rm -f /etc/apt/sources.list.d/playit-cloud.list
-          sudo rm -f /etc/apt/sources.list.d/playit.list
-          sudo rm -f /etc/apt/trusted.gpg.d/playit.gpg
-          sudo rm -f /usr/share/keyrings/playit.gpg
-
-          curl -fsSL https://packages.playit.gg/keys/playit.gpg \
-            | gpg --dearmor \
-            | sudo tee /usr/share/keyrings/playit.gpg >/dev/null
-
-          sudo chmod 0644 /usr/share/keyrings/playit.gpg
-
           curl -fsSL \
-            -o /tmp/playit-debian.list \
-            https://packages.playit.gg/repo-files/playit-debian.list
+            https://api.localxpose.io/api/v2/downloads/loclx-linux-amd64.zip \
+            -o loclx.zip
 
-          sudo mv /tmp/playit-debian.list \
-            /etc/apt/sources.list.d/playit.list
+          unzip -o loclx.zip
 
-          sudo apt-get update
-          sudo apt-get install -y playit
+          chmod +x loclx
+          sudo mv loclx /usr/local/bin/loclx
+
+          echo "LocalXpose version:"
+          loclx version
       
-      - name: Configure Playit
+      - name: Configure LocalXpose
         env:
-          PLAYIT_SECRET: ${{ secrets.PLAYIT_SECRET }}
+          LOCXL_TOKEN: ${{ secrets.LOCXL_TOKEN }}
         run: |
-          if [ -z "$PLAYIT_SECRET" ]; then
-            echo "ERROR: PLAYIT_SECRET is not configured."
-            exit 1
-          fi
-
-          sudo mkdir -p /etc/playit
-
-          printf 'secret_key = "%s"\n' "$PLAYIT_SECRET" \
-            | sudo tee /etc/playit/playit.toml >/dev/null
-
-          sudo chmod 600 /etc/playit/playit.toml
-
-          echo "Playit secret configured."
+          loclx account login "$LOCXL_TOKEN"
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
       # ─────────────────────────────────────────────
@@ -222,29 +201,20 @@ jobs:
           fi
 
       # ─────────────────────────────────────────────
-      # Start Playit
+      # Start LocalXpose
       # ─────────────────────────────────────────────
 
-      - name: Start Playit
+      - name: Start LocalXpose tunnel
         run: |
-          echo "Starting Playit service..."
+          nohup loclx tunnel udp \
+            --port 19132 \
+            --to 127.0.0.1:19132 \
+            > loclx.log 2>&1 &
 
-          sudo systemctl restart playit
+          echo $! > loclx.pid
 
-          sleep 15
-
-          echo "=============================================="
-          echo "PLAYIT STATUS"
-          echo "=============================================="
-
-          sudo systemctl status playit --no-pager || true
-
-          echo
-          echo "=============================================="
-          echo "PLAYIT LOGS"
-          echo "=============================================="
-
-          sudo journalctl -u playit --no-pager -n 100 || true
+          sleep 10
+          cat loclx.log
 
       # ─────────────────────────────────────────────
       # Keep workflow alive
