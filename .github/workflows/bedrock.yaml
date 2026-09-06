@@ -50,6 +50,11 @@ jobs:
           echo "LocalXpose version:"
           loclx version
       
+      - name: Configure LocalXpose
+        env:
+          LOCXL_TOKEN: ${{ secrets.LOCXL_TOKEN }}
+        run: |
+          printf '%s\n' "$LOCXL_TOKEN" | loclx account login
     
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
