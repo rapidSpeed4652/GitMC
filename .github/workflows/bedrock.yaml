@@ -38,16 +38,13 @@ jobs:
 
       - name: Install Pinggy
         run: |
-          echo "Downloading Pinggy..."
+          sudo apt-get update
+          sudo apt-get install -y nodejs npm
 
-          wget -q \
-            https://pinggy.io/download/linux-x86_64 \
-            -O pinggy
+          sudo npm install -g pinggy
 
-          chmod +x pinggy
-          sudo mv pinggy /usr/local/bin/pinggy
-
-          echo "Pinggy installed successfully."
+          echo "Pinggy version:"
+          pinggy --version || pinggy --help | head -n 10
 
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
