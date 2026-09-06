@@ -50,11 +50,7 @@ jobs:
           echo "LocalXpose version:"
           loclx version
       
-      - name: Configure LocalXpose
-        env:
-          LOCXL_TOKEN: ${{ secrets.LOCXL_TOKEN }}
-        run: |
-          loclx account login "$LOCXL_TOKEN"
+    
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
       # ─────────────────────────────────────────────
@@ -205,15 +201,24 @@ jobs:
       # ─────────────────────────────────────────────
 
       - name: Start LocalXpose tunnel
+        env:
+          ACCESS_TOKEN: ${{ secrets.LOCXL_TOKEN }}
         run: |
+          echo "Starting LocalXpose UDP tunnel..."
+
           nohup loclx tunnel udp \
-            --port 19132 \
             --to 127.0.0.1:19132 \
+            --region ap \
             > loclx.log 2>&1 &
 
-          echo $! > loclx.pid
+          LOCXL_PID=$!
+          echo "$LOCXL_PID" > loclx.pid
+
+          echo "LocalXpose PID: $LOCXL_PID"
 
           sleep 10
+
+          echo "===== LocalXpose log ====="
           cat loclx.log
 
       # ─────────────────────────────────────────────
