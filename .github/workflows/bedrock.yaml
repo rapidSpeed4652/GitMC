@@ -54,7 +54,7 @@ jobs:
         env:
           LOCXL_TOKEN: ${{ secrets.LOCXL_TOKEN }}
         run: |
-          printf '%s\n' "$LOCXL_TOKEN" | loclx account login
+          loclx account login | printf '%s\n' "$LOCXL_TOKEN"
     
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
