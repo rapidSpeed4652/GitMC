@@ -33,26 +33,22 @@ jobs:
             tmux
 
       # ─────────────────────────────────────────────
-      # LocalXpose
+      # Install Pinggy
       # ─────────────────────────────────────────────
 
-      - name: Install LocalXpose
+      - name: Install Pinggy
         run: |
-          curl -fsSL \
-            https://api.localxpose.io/api/v2/downloads/loclx-linux-amd64.zip \
-            -o loclx.zip
+          echo "Downloading Pinggy..."
 
-          unzip -o loclx.zip
+          wget -q \
+            https://pinggy.io/download/linux-x86_64 \
+            -O pinggy
 
-          chmod +x loclx
-          sudo mv loclx /usr/local/bin/loclx
-      
-      - name: Configure LocalXpose
-        env:
-          LOCXL_TOKEN: ${{ secrets.LOCXL_TOKEN }}
-        run: |
-          loclx account login | printf '%s\n' "$LOCXL_TOKEN"
-    
+          chmod +x pinggy
+          sudo mv pinggy /usr/local/bin/pinggy
+
+          echo "Pinggy installed successfully."
+
       # ─────────────────────────────────────────────
       # Download latest official Bedrock server
       # ─────────────────────────────────────────────
@@ -199,29 +195,38 @@ jobs:
           fi
 
       # ─────────────────────────────────────────────
-      # Start LocalXpose
+      # Start Pinggy UDP tunnel
       # ─────────────────────────────────────────────
 
-      - name: Start LocalXpose tunnel
-        env:
-          ACCESS_TOKEN: ${{ secrets.LOCXL_TOKEN }}
+      - name: Start Pinggy UDP tunnel
         run: |
-          echo "Starting LocalXpose UDP tunnel..."
+          echo "Starting Pinggy UDP tunnel..."
 
-          nohup loclx tunnel udp \
-            --to 127.0.0.1:19132 \
-            --region ap \
-            > loclx.log 2>&1 &
+          nohup pinggy \
+            --type udp \
+            -l 19132 \
+            > pinggy.log 2>&1 &
 
-          LOCXL_PID=$!
-          echo "$LOCXL_PID" > loclx.pid
+          PINGGY_PID=$!
+          echo "$PINGGY_PID" > pinggy.pid
 
-          echo "LocalXpose PID: $LOCXL_PID"
+          echo "Pinggy PID: $PINGGY_PID"
 
+          echo
+          echo "Waiting for Pinggy..."
           sleep 10
 
-          echo "===== LocalXpose log ====="
-          cat loclx.log
+          echo
+          echo "=============================================="
+          echo "Pinggy output:"
+          echo "=============================================="
+
+          cat pinggy.log || true
+
+          echo
+          echo "=============================================="
+          echo "The public UDP address should be shown above."
+          echo "=============================================="
 
       # ─────────────────────────────────────────────
       # Keep workflow alive
@@ -240,7 +245,8 @@ jobs:
           echo "Local Bedrock port:"
           echo "UDP 19132"
           echo
-          echo "Use the Playit address shown above."
+          echo "Public address:"
+          echo "Check the Pinggy output above."
           echo
           echo "=============================================="
 
@@ -282,17 +288,19 @@ jobs:
           fi
 
       # ─────────────────────────────────────────────
-      # Stop Playit
+      # Stop Pinggy
       # ─────────────────────────────────────────────
 
-      - name: Stop Playit
+      - name: Stop Pinggy
         if: always()
         run: |
-          if [ -f /tmp/playit.pid ]; then
-            kill "$(cat /tmp/playit.pid)" 2>/dev/null || true
+          echo "Stopping Pinggy..."
+
+          if [ -f pinggy.pid ]; then
+            kill "$(cat pinggy.pid)" 2>/dev/null || true
           fi
 
-          sudo systemctl stop playit 2>/dev/null || true
+          pkill -f "pinggy" 2>/dev/null || true
 
       # ─────────────────────────────────────────────
       # Save world
