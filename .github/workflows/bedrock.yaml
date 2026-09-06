@@ -151,6 +151,26 @@ jobs:
             echo "No previous Bedrock world found."
             echo "A new world will be generated."
           fi
+          
+      - name: Configure world
+        run: |
+          cd server
+
+          if grep -q '^level-name=' server.properties; then
+            sed -i "s/^level-name=.*/level-name=${LEVEL_NAME}/" server.properties
+          else
+            echo "level-name=${LEVEL_NAME}" >> server.properties
+          fi
+
+          # Allow anyone with the server address to join
+          if grep -q '^allow-list=' server.properties; then
+            sed -i 's/^allow-list=.*/allow-list=false/' server.properties
+          else
+            echo 'allow-list=false' >> server.properties
+          fi
+
+          echo "Configured server.properties:"
+          grep -E '^(level-name|allow-list|server-port)=' server.properties
 
       # ─────────────────────────────────────────────
       # Start Minecraft
