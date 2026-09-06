@@ -46,9 +46,6 @@ jobs:
 
           chmod +x loclx
           sudo mv loclx /usr/local/bin/loclx
-
-          echo "LocalXpose version:"
-          loclx version
       
       - name: Configure LocalXpose
         env:
