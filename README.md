@@ -2,8 +2,6 @@
 
 Host Minecraft servers (Java & Bedrock) directly from GitHub Actions — no VPS, no port forwarding, no cost.
 
-**Repo:** https://github.com/rapidSpeed4652/GitMC
-
 ---
 
 ## Table of contents
